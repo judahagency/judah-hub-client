@@ -23,11 +23,13 @@ function loadTurnstile() {
     return turnstileScript;
 }
 /** Cloudflare Turnstile captcha. Change its `key` after each send to get a new token (each one works once). */
-export function Turnstile({ siteKey, lang, onToken, className }) {
+export function Turnstile({ siteKey, lang, onToken, onError, size, className }) {
     const ref = useRef(null);
     const cb = useRef(onToken);
+    const errCb = useRef(onError);
     useEffect(() => {
         cb.current = onToken;
+        errCb.current = onError;
     });
     useEffect(() => {
         let id = null;
@@ -39,18 +41,25 @@ export function Turnstile({ siteKey, lang, onToken, className }) {
             id = window.turnstile.render(ref.current, {
                 sitekey: siteKey,
                 language: lang,
+                ...(size ? { size } : {}),
                 callback: (t) => cb.current(t),
                 "expired-callback": () => cb.current(null),
-                "error-callback": () => cb.current(null),
+                "error-callback": () => {
+                    cb.current(null);
+                    errCb.current?.();
+                },
             });
         })
-            .catch(() => cb.current(null));
+            .catch(() => {
+            cb.current(null);
+            errCb.current?.();
+        });
         return () => {
             cancelled = true;
             if (id && window.turnstile)
                 window.turnstile.remove(id);
         };
-    }, [siteKey, lang]);
+    }, [siteKey, lang, size]);
     return _jsx("div", { ref: ref, className: className });
 }
 /**

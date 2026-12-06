@@ -14,10 +14,14 @@ export interface TurnstileProps {
     lang: "es" | "en";
     /** Called with a fresh token, or null when it expires or fails. */
     onToken: (token: string | null) => void;
+    /** Called when the check itself fails (after onToken(null)), e.g. to show a message. */
+    onError?: () => void;
+    /** Widget size. "flexible" fills the form's width. Defaults to Cloudflare's "normal". */
+    size?: "normal" | "compact" | "flexible";
     className?: string;
 }
 /** Cloudflare Turnstile captcha. Change its `key` after each send to get a new token (each one works once). */
-export declare function Turnstile({ siteKey, lang, onToken, className }: TurnstileProps): import("react").JSX.Element;
+export declare function Turnstile({ siteKey, lang, onToken, onError, size, className }: TurnstileProps): import("react").JSX.Element;
 export interface HubTagsInput {
     /** The Hub settings, or undefined while they load. Only gtm_id and ga4_id are read. */
     settings: {

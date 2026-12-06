@@ -10,4 +10,4 @@ Michi Painting and Beauty & Green Garden.
 - `leadErrorMessage` / `knownLeadError` in Spanish and English.
 - Tags: Google Tag Manager or GA4 from the Hub settings, page views and contact-click events.
 - Phone: `toE164` and `PHONE_COUNTRIES` (US, Colombia).
-- React: `Turnstile`, `HubTags` / `useHubTags` (router-agnostic), `useLeadContact` (contact form state and checks).
+- React: `Turnstile` (with `size` and `onError`), `HubTags` / `useHubTags` (router-agnostic), `useLeadContact` (contact form state and checks).

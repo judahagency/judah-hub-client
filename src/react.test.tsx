@@ -43,6 +43,18 @@ describe("Turnstile", () => {
     root = createRoot(el);
   });
 
+  it("passes the size and reports a failed check", async () => {
+    let opts: Record<string, unknown> = {};
+    window.turnstile = { render: (_el, o) => ((opts = o), "w2"), remove: () => {} };
+    const onToken = vi.fn();
+    const onError = vi.fn();
+    await act(async () => root.render(<Turnstile siteKey="k" lang="en" size="flexible" onToken={onToken} onError={onError} />));
+    expect(opts.size).toBe("flexible");
+    (opts["error-callback"] as () => void)();
+    expect(onToken).toHaveBeenCalledWith(null);
+    expect(onError).toHaveBeenCalledOnce();
+  });
+
   it("adds Cloudflare's script once when it is not loaded yet", async () => {
     await act(async () => root.render(<><Turnstile siteKey="k" lang="en" onToken={() => {}} /><Turnstile siteKey="k" lang="en" onToken={() => {}} /></>));
     const scripts = document.head.querySelectorAll("script[src*='challenges.cloudflare.com']");
