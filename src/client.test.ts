@@ -112,6 +112,15 @@ describe("reading", () => {
   });
 });
 
+describe("getItem", () => {
+  it("reads one module item and returns null when it is not there", async () => {
+    const { hub, calls } = setup([json(200, { item: { slug: "marietta" } }), json(404, { error: "module_off" })]);
+    expect(await hub.getItem<{ slug: string }>("service_areas", "marietta", "en")).toEqual({ slug: "marietta" });
+    expect(calls[0].url).toBe("https://hub.test/api/m/service_areas?siteKey=abc123&slug=marietta&lang=en");
+    expect(await hub.getItem("services", "x")).toBeNull();
+  });
+});
+
 describe("helpers", () => {
   it("leadErrorMessage speaks both languages and has a fallback", () => {
     expect(leadErrorMessage(new HubError("invalid_phone"), "es")).toMatch(/teléfono/);

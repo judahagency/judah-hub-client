@@ -101,6 +101,14 @@ export function createHubClient(options) {
                 await fail(res);
             return (await res.json()).post ?? null;
         },
+        async getItem(module, slug, lang) {
+            const res = await request(`/api/m/${encodeURIComponent(module)}?${query({ slug, lang })}`);
+            if (res.status === 404)
+                return null;
+            if (!res.ok)
+                await fail(res);
+            return (await res.json()).item ?? null;
+        },
     };
 }
 const LEAD_MESSAGES = {

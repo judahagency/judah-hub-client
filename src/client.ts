@@ -91,7 +91,7 @@ export interface HubPostSummary {
 export interface HubPost extends HubPostSummary {
   body_md: string;
   /** Questions and answers found in the article (for FAQ structured data). */
-  faq?: { question: string; answer: string }[];
+  faq?: { q: string; a: string }[];
 }
 
 export interface HubClient {
@@ -100,13 +100,18 @@ export interface HubClient {
   /** Sends a lead (POST /api/leads). One retry on a network error. Throws HubError when it does not reach the Hub. */
   submitLead(lead: LeadInput): Promise<void>;
   /** Settings, modules and module data (GET /api/site). With `lang`, texts come in that language. */
-  getSite(lang?: HubLang): Promise<HubSite>;
+  getSite<T extends HubSite = HubSite>(lang?: HubLang): Promise<T>;
   /** Only the public settings, e.g. for the captcha and the tags. */
   getSettings(): Promise<HubSettings>;
   /** Published blog posts, newest first. An empty list when the blog module is off. */
   getPosts(lang?: HubLang): Promise<HubPostSummary[]>;
   /** One published post, or null when there is none with that slug. */
   getPost(slug: string, lang?: HubLang): Promise<HubPost | null>;
+  /**
+   * One item of a module that has its own page (GET /api/m/{module}), e.g. a service area or a page, by its slug
+   * in either language. Null when the module is off or the item is not published.
+   */
+  getItem<T = Record<string, unknown>>(module: string, slug: string, lang?: HubLang): Promise<T | null>;
 }
 
 export function createHubClient(options: HubClientOptions): HubClient {
@@ -171,9 +176,9 @@ export function createHubClient(options: HubClientOptions): HubClient {
       }
     },
 
-    async getSite(lang) {
+    async getSite<T extends HubSite = HubSite>(lang?: HubLang) {
       const site = await getJson<Partial<HubSite>>(`/api/site?${query({ lang })}`);
-      return { ...site, settings: site.settings ?? {}, modules: site.modules ?? [], data: site.data ?? {} };
+      return { ...site, settings: site.settings ?? {}, modules: site.modules ?? [], data: site.data ?? {} } as T;
     },
 
     async getSettings() {
@@ -192,6 +197,13 @@ export function createHubClient(options: HubClientOptions): HubClient {
       if (res.status === 404) return null;
       if (!res.ok) await fail(res);
       return ((await res.json()) as { post?: HubPost }).post ?? null;
+    },
+
+    async getItem<T = Record<string, unknown>>(module: string, slug: string, lang?: HubLang) {
+      const res = await request(`/api/m/${encodeURIComponent(module)}?${query({ slug, lang })}`);
+      if (res.status === 404) return null;
+      if (!res.ok) await fail(res);
+      return ((await res.json()) as { item?: T }).item ?? null;
     },
   };
 }

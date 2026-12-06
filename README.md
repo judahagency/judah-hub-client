@@ -56,7 +56,7 @@ const { pathname, search } = useLocation();
 
 | Export | What it does |
 | --- | --- |
-| `createHubClient({ siteKey, url?, timeoutMs? })` | `submitLead`, `getSite(lang?)`, `getSettings()`, `getPosts(lang?)`, `getPost(slug, lang?)` |
+| `createHubClient({ siteKey, url?, timeoutMs? })` | `submitLead`, `getSite(lang?)`, `getSettings()`, `getPosts(lang?)`, `getPost(slug, lang?)`, `getItem(module, slug, lang?)` |
 | `HubError` | Thrown on any failure. `code` is the Hub's error (`invalid_phone`, `missing_name`, `invalid_captcha`, `too_many_requests`...) or `network` / `timeout` / `http_<status>` |
 | `leadErrorMessage(err, lang)`, `knownLeadError(err, lang)` | A short ES/EN message for the visitor (the second returns null for unknown errors, so a form can keep its own text) |
 | `toE164`, `PHONE_COUNTRIES` | Phone numbers for GoHighLevel and WhatsApp (US and Colombia, names in ES/EN) |
