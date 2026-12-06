@@ -24,8 +24,11 @@ export interface HubTagsInput {
         gtm_id?: string | null;
         ga4_id?: string | null;
     } | null | undefined;
-    /** The page language, sent with each page view. */
-    lang: string;
+    /**
+     * The page language, sent with each page view. A function is read when the view is sent (300 ms after the route
+     * changes), for sites where the page sets the language itself, e.g. from <html lang>.
+     */
+    lang: string | (() => string);
     /** The current route (path + query), so a page view is sent on every client-side navigation. */
     route: string;
 }

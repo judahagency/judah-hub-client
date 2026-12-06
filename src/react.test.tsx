@@ -67,6 +67,9 @@ describe("HubTags", () => {
     const events = () => (window.dataLayer ?? []).map((e) => (e as { event?: string }).event);
     expect(events().filter((e) => e === "page_view")).toHaveLength(2);
 
+    const views = (window.dataLayer ?? []).filter((e) => (e as { event?: string }).event === "page_view");
+    expect(views.map((v) => (v as { language?: string }).language)).toEqual(["es", "es"]);
+
     const a = document.createElement("a");
     a.href = "tel:+14707074286";
     el.appendChild(a);
@@ -131,5 +134,18 @@ describe("useLeadContact", () => {
     expect(c.errorMessage(new HubError("too_many_requests"))).toMatch(/minutos/);
     expect(c.errorMessage(new HubError("http_500"))).toBeNull();
     expect(c.errorMessage(new Error("x"))).toBeNull();
+  });
+});
+
+describe("HubTags with a language function", () => {
+  it("reads the language when the page view is sent", async () => {
+    vi.useFakeTimers();
+    let lang = "es";
+    await act(async () => root.render(<HubTags settings={{ gtm_id: "GTM-AB12CD" }} lang={() => lang} route="/" />));
+    lang = "en"; // the new page sets its language after the route changed
+    act(() => vi.advanceTimersByTime(300));
+    const views = (window.dataLayer ?? []).filter((e) => (e as { event?: string }).event === "page_view");
+    expect(views).toHaveLength(1);
+    expect((views[0] as { language?: string }).language).toBe("en");
   });
 });

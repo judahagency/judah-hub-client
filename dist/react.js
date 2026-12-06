@@ -61,6 +61,11 @@ export function useHubTags({ settings, lang, route }) {
     const tag = settings ? pickTag({ gtm_id: settings.gtm_id ?? undefined, ga4_id: settings.ga4_id ?? undefined }) : null;
     const kind = tag?.kind;
     const id = tag?.id;
+    const langRef = useRef(lang);
+    useEffect(() => {
+        langRef.current = lang;
+    });
+    const langKey = typeof lang === "string" ? lang : "";
     useEffect(() => {
         if (kind && id)
             loadTag({ kind, id });
@@ -69,9 +74,12 @@ export function useHubTags({ settings, lang, route }) {
     useEffect(() => {
         if (!id)
             return;
-        const t = window.setTimeout(() => trackPageView(lang), 300);
+        const t = window.setTimeout(() => {
+            const l = langRef.current;
+            trackPageView(typeof l === "function" ? l() : l);
+        }, 300);
         return () => window.clearTimeout(t);
-    }, [id, route, lang]);
+    }, [id, route, langKey]);
     useEffect(() => {
         if (!id)
             return;

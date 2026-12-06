@@ -50,6 +50,7 @@ import { HubTags } from "@judahagency/hub-client/react";
 
 const { pathname, search } = useLocation();
 <HubTags settings={settings} lang={lang} route={pathname + search} />
+// lang can also be a function, read when each page view is sent: lang={() => document.documentElement.lang}
 ```
 
 ### What is in it

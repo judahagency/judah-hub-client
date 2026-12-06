@@ -76,8 +76,11 @@ export function Turnstile({ siteKey, lang, onToken, className }: TurnstileProps)
 export interface HubTagsInput {
   /** The Hub settings, or undefined while they load. Only gtm_id and ga4_id are read. */
   settings: { gtm_id?: string | null; ga4_id?: string | null } | null | undefined;
-  /** The page language, sent with each page view. */
-  lang: string;
+  /**
+   * The page language, sent with each page view. A function is read when the view is sent (300 ms after the route
+   * changes), for sites where the page sets the language itself, e.g. from <html lang>.
+   */
+  lang: string | (() => string);
   /** The current route (path + query), so a page view is sent on every client-side navigation. */
   route: string;
 }
@@ -90,6 +93,11 @@ export function useHubTags({ settings, lang, route }: HubTagsInput): void {
   const tag = settings ? pickTag({ gtm_id: settings.gtm_id ?? undefined, ga4_id: settings.ga4_id ?? undefined }) : null;
   const kind = tag?.kind;
   const id = tag?.id;
+  const langRef = useRef(lang);
+  useEffect(() => {
+    langRef.current = lang;
+  });
+  const langKey = typeof lang === "string" ? lang : "";
 
   useEffect(() => {
     if (kind && id) loadTag({ kind, id });
@@ -98,9 +106,12 @@ export function useHubTags({ settings, lang, route }: HubTagsInput): void {
   // One page view per route, after the page has had a moment to set its title and language.
   useEffect(() => {
     if (!id) return;
-    const t = window.setTimeout(() => trackPageView(lang), 300);
+    const t = window.setTimeout(() => {
+      const l = langRef.current;
+      trackPageView(typeof l === "function" ? l() : l);
+    }, 300);
     return () => window.clearTimeout(t);
-  }, [id, route, lang]);
+  }, [id, route, langKey]);
 
   useEffect(() => {
     if (!id) return;
