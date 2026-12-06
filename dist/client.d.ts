@@ -95,7 +95,7 @@ export interface HubClient {
     /** Sends a lead (POST /api/leads). One retry on a network error. Throws HubError when it does not reach the Hub. */
     submitLead(lead: LeadInput): Promise<void>;
     /** Settings, modules and module data (GET /api/site). With `lang`, texts come in that language. */
-    getSite<T extends HubSite = HubSite>(lang?: HubLang): Promise<T>;
+    getSite<T = HubSite>(lang?: HubLang): Promise<T>;
     /** Only the public settings, e.g. for the captcha and the tags. */
     getSettings(): Promise<HubSettings>;
     /** Published blog posts, newest first. An empty list when the blog module is off. */
