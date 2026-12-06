@@ -1,7 +1,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HubTags, resetTurnstileForTest, Turnstile } from "./react.js";
+import { HubError } from "./client.js";
+import { HubTags, resetTurnstileForTest, Turnstile, useLeadContact, type LeadContact } from "./react.js";
 import { resetTagsForTest } from "./tags.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -72,5 +73,63 @@ describe("HubTags", () => {
     a.addEventListener("click", (e) => e.preventDefault());
     a.click();
     expect(events()).toContain("click_to_call");
+  });
+});
+
+describe("useLeadContact", () => {
+  let c: LeadContact;
+  function Probe({ lang, siteKey }: { lang: "es" | "en"; siteKey?: string | null }) {
+    c = useLeadContact(lang, siteKey);
+    return null;
+  }
+
+  it("asks for first and last name, then email or phone", async () => {
+    await act(async () => root.render(<Probe lang="es" />));
+    expect(c.build()).toEqual({ error: "Escribe tu nombre y tu apellido." });
+    act(() => {
+      c.set("firstName", " Ana ");
+      c.set("lastName", "López");
+    });
+    expect(c.build()).toEqual({ error: "Déjanos tu correo o teléfono para poder responderte." });
+  });
+
+  it("sends the phone in E.164 and rejects an invalid one", async () => {
+    await act(async () => root.render(<Probe lang="en" />));
+    act(() => {
+      c.set("firstName", "Ana");
+      c.set("lastName", "López");
+      c.set("phone", "123");
+    });
+    expect(c.build()).toEqual({ error: "Please check the phone number." });
+    act(() => {
+      c.set("phoneCountry", "CO");
+      c.set("phone", "300 123 4567");
+    });
+    expect(c.build()).toEqual({
+      payload: { firstName: "Ana", lastName: "López", email: undefined, phone: "+573001234567", phoneCountry: "CO", website: "", turnstileToken: undefined },
+    });
+  });
+
+  it("needs the captcha only when the Hub has a site key, and a new one after each send", async () => {
+    await act(async () => root.render(<Probe lang="en" siteKey="0xKEY" />));
+    act(() => {
+      c.set("firstName", "A");
+      c.set("lastName", "B");
+      c.set("email", "a@b.co");
+    });
+    expect(c.build()).toEqual({ error: "Please confirm you're not a robot." });
+    act(() => c.setToken("tok"));
+    expect(c.build()).toMatchObject({ payload: { turnstileToken: "tok" } });
+    const round = c.captchaRound;
+    act(() => c.resetCaptcha());
+    expect(c.captchaRound).toBe(round + 1);
+    expect(c.build()).toMatchObject({ error: expect.any(String) });
+  });
+
+  it("maps Hub errors to messages and leaves unknown ones to the form", async () => {
+    await act(async () => root.render(<Probe lang="es" />));
+    expect(c.errorMessage(new HubError("too_many_requests"))).toMatch(/minutos/);
+    expect(c.errorMessage(new HubError("http_500"))).toBeNull();
+    expect(c.errorMessage(new Error("x"))).toBeNull();
   });
 });

@@ -1,4 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { knownLeadError, type HubLang, type LeadInput } from "./client.js";
+import { toE164, type PhoneCountry } from "./phone.js";
 import { contactClickEvent, loadTag, pickTag, track, trackPageView } from "./tags.js";
 
 declare global {
@@ -117,6 +119,82 @@ export function HubTags(props: HubTagsInput) {
   useHubTags(props);
   return null;
 }
+
+export interface ContactValues {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneCountry: PhoneCountry;
+  phone: string;
+  /** Honeypot: hidden from people, bots fill it and the Hub drops the lead. */
+  website: string;
+}
+
+export const EMPTY_CONTACT: ContactValues = { firstName: "", lastName: "", email: "", phoneCountry: "US", phone: "", website: "" };
+
+/** The contact part of a lead, ready to spread into submitLead. */
+export type ContactPayload = Required<Pick<LeadInput, "firstName" | "lastName" | "website">> &
+  Pick<LeadInput, "email" | "phone" | "phoneCountry" | "turnstileToken">;
+
+/**
+ * Shared state and checks for a contact form (agency standard): first and last name (required), email or phone,
+ * phone sent in E.164, and the Turnstile captcha when the Hub has a site key for it (pass it from the settings;
+ * null or undefined means no captcha).
+ */
+export function useLeadContact(lang: HubLang, turnstileSiteKey?: string | null) {
+  const [values, setValues] = useState<ContactValues>(EMPTY_CONTACT);
+  const [token, setToken] = useState<string | null>(null);
+  const [captchaRound, setCaptchaRound] = useState(0);
+  const siteKey = turnstileSiteKey || null;
+
+  const set = <K extends keyof ContactValues>(key: K, value: ContactValues[K]) => setValues((v) => ({ ...v, [key]: value }));
+
+  /** The contact part of the lead, or the message to show when something is missing or wrong. */
+  const build = (): { payload: ContactPayload } | { error: string } => {
+    const fail = (code: string) => ({ error: knownLeadError(code, lang)! });
+    const firstName = values.firstName.trim();
+    const lastName = values.lastName.trim();
+    const email = values.email.trim();
+    if (!firstName || !lastName) return fail("missing_name");
+    if (!email && !values.phone.trim()) return fail("missing_contact");
+    let phone: string | undefined;
+    if (values.phone.trim()) {
+      const e164 = toE164(values.phone, values.phoneCountry);
+      if (!e164) return fail("invalid_phone");
+      phone = e164;
+    }
+    if (siteKey && !token) return fail("missing_captcha");
+    return {
+      payload: {
+        firstName,
+        lastName,
+        email: email || undefined,
+        phone,
+        phoneCountry: phone ? values.phoneCountry : undefined,
+        website: values.website,
+        turnstileToken: token ?? undefined,
+      },
+    };
+  };
+
+  /** Message for an error from submitLead, or null so the form shows its own generic one. */
+  const errorMessage = (e: unknown): string | null => knownLeadError(e, lang);
+
+  /** After each send (ok or not): a Turnstile token works only once. */
+  const resetCaptcha = () => {
+    setToken(null);
+    setCaptchaRound((n) => n + 1);
+  };
+
+  const reset = () => {
+    setValues(EMPTY_CONTACT);
+    resetCaptcha();
+  };
+
+  return { values, set, build, errorMessage, reset, resetCaptcha, turnstileSiteKey: siteKey, setToken, captchaRound };
+}
+
+export type LeadContact = ReturnType<typeof useLeadContact>;
 
 /** For tests only. */
 export const resetTurnstileForTest = () => {

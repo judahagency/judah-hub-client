@@ -1,3 +1,5 @@
+import { type HubLang, type LeadInput } from "./client.js";
+import { type PhoneCountry } from "./phone.js";
 declare global {
     interface Window {
         turnstile?: {
@@ -34,5 +36,38 @@ export interface HubTagsInput {
 export declare function useHubTags({ settings, lang, route }: HubTagsInput): void;
 /** Component form of useHubTags, for sites that mount it once in the layout. */
 export declare function HubTags(props: HubTagsInput): null;
+export interface ContactValues {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phoneCountry: PhoneCountry;
+    phone: string;
+    /** Honeypot: hidden from people, bots fill it and the Hub drops the lead. */
+    website: string;
+}
+export declare const EMPTY_CONTACT: ContactValues;
+/** The contact part of a lead, ready to spread into submitLead. */
+export type ContactPayload = Required<Pick<LeadInput, "firstName" | "lastName" | "website">> & Pick<LeadInput, "email" | "phone" | "phoneCountry" | "turnstileToken">;
+/**
+ * Shared state and checks for a contact form (agency standard): first and last name (required), email or phone,
+ * phone sent in E.164, and the Turnstile captcha when the Hub has a site key for it (pass it from the settings;
+ * null or undefined means no captcha).
+ */
+export declare function useLeadContact(lang: HubLang, turnstileSiteKey?: string | null): {
+    values: ContactValues;
+    set: <K extends keyof ContactValues>(key: K, value: ContactValues[K]) => void;
+    build: () => {
+        payload: ContactPayload;
+    } | {
+        error: string;
+    };
+    errorMessage: (e: unknown) => string | null;
+    reset: () => void;
+    resetCaptcha: () => void;
+    turnstileSiteKey: string | null;
+    setToken: import("react").Dispatch<import("react").SetStateAction<string | null>>;
+    captchaRound: number;
+};
+export type LeadContact = ReturnType<typeof useLeadContact>;
 /** For tests only. */
 export declare const resetTurnstileForTest: () => void;

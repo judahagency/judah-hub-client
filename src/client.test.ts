@@ -115,6 +115,7 @@ describe("reading", () => {
 describe("helpers", () => {
   it("leadErrorMessage speaks both languages and has a fallback", () => {
     expect(leadErrorMessage(new HubError("invalid_phone"), "es")).toMatch(/teléfono/);
+    expect(leadErrorMessage(new HubError("toString"), "es")).toMatch(/No se pudo/);
     expect(leadErrorMessage(new HubError("invalid_phone"), "en")).toMatch(/phone/);
     expect(leadErrorMessage(new Error("x"), "en")).toMatch(/could not be sent/);
   });

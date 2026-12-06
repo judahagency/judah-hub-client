@@ -58,11 +58,11 @@ const { pathname, search } = useLocation();
 | --- | --- |
 | `createHubClient({ siteKey, url?, timeoutMs? })` | `submitLead`, `getSite(lang?)`, `getSettings()`, `getPosts(lang?)`, `getPost(slug, lang?)` |
 | `HubError` | Thrown on any failure. `code` is the Hub's error (`invalid_phone`, `missing_name`, `invalid_captcha`, `too_many_requests`...) or `network` / `timeout` / `http_<status>` |
-| `leadErrorMessage(err, lang)` | A short ES/EN message for the visitor |
+| `leadErrorMessage(err, lang)`, `knownLeadError(err, lang)` | A short ES/EN message for the visitor (the second returns null for unknown errors, so a form can keep its own text) |
 | `toE164`, `PHONE_COUNTRIES` | Phone numbers for GoHighLevel and WhatsApp (US and Colombia, names in ES/EN) |
 | `pickTag`, `loadTag`, `track`, `trackPageView`, `contactClickEvent` | GTM / GA4 loading and events |
 | `hubText`, `translationSlugs` | Bilingual Hub texts and post slugs per language |
-| `react`: `Turnstile`, `HubTags`, `useHubTags` | React pieces (React is an optional peer dependency) |
+| `react`: `Turnstile`, `HubTags`, `useHubTags`, `useLeadContact` | React pieces (React is an optional peer dependency). `useLeadContact(lang, turnstileSiteKey)` holds a contact form's name / email / phone / captcha state and checks |
 
 `submitLead` retries once on a dropped connection (never after a timeout, when the Hub may already have
 the lead) and sends a `generate_lead` event with only the form, service and language, never the

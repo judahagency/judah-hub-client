@@ -103,30 +103,39 @@ export function createHubClient(options) {
         },
     };
 }
-/** A short message for the visitor after a failed send, in their language. */
+const LEAD_MESSAGES = {
+    es: {
+        missing_name: "Escribe tu nombre y tu apellido.",
+        missing_contact: "Déjanos tu correo o teléfono para poder responderte.",
+        invalid_phone: "Revisa el número de teléfono.",
+        invalid_email: "Revisa el correo electrónico.",
+        missing_captcha: "Confirma que no eres un robot.",
+        invalid_captcha: "No pudimos verificar el captcha. Inténtalo de nuevo.",
+        too_many_requests: "Recibimos varios mensajes seguidos. Espera unos minutos e inténtalo de nuevo.",
+        network: "No hay conexión. Revisa tu internet e inténtalo de nuevo.",
+        timeout: "El envío tardó demasiado. Inténtalo de nuevo en un momento.",
+    },
+    en: {
+        missing_name: "Please enter your first and last name.",
+        missing_contact: "Leave us an email or a phone number so we can reply.",
+        invalid_phone: "Please check the phone number.",
+        invalid_email: "Please check the email address.",
+        missing_captcha: "Please confirm you're not a robot.",
+        invalid_captcha: "We couldn't verify the captcha. Please try again.",
+        too_many_requests: "We got several messages in a row. Please wait a few minutes and try again.",
+        network: "No connection. Check your internet and try again.",
+        timeout: "Sending took too long. Please try again in a moment.",
+    },
+};
+/** The visitor's message for a known lead error (or form check with that code), or null for anything else. */
+export function knownLeadError(errOrCode, lang) {
+    const code = errOrCode instanceof HubError ? errOrCode.code : typeof errOrCode === "string" ? errOrCode : "";
+    return Object.hasOwn(LEAD_MESSAGES[lang], code) ? LEAD_MESSAGES[lang][code] : null;
+}
+/** A short message for the visitor after a failed send, in their language, with a generic fallback. */
 export function leadErrorMessage(err, lang) {
-    const code = err instanceof HubError ? err.code : "";
-    const es = lang === "es";
-    switch (code) {
-        case "invalid_phone":
-            return es ? "El número de teléfono no es válido." : "The phone number is not valid.";
-        case "invalid_email":
-            return es ? "El correo no es válido." : "The email is not valid.";
-        case "missing_name":
-            return es ? "Escribe tu nombre y apellido." : "Please enter your first and last name.";
-        case "missing_contact":
-            return es ? "Escribe tu correo o tu teléfono." : "Please enter your email or phone.";
-        case "missing_captcha":
-        case "invalid_captcha":
-            return es ? "Completa la verificación e inténtalo de nuevo." : "Please complete the check and try again.";
-        case "too_many_requests":
-            return es ? "Demasiados envíos. Intenta en unos minutos." : "Too many submissions. Try again in a few minutes.";
-        case "network":
-        case "timeout":
-            return es ? "No hay conexión. Revisa tu internet e inténtalo de nuevo." : "No connection. Check your internet and try again.";
-        default:
-            return es ? "No se pudo enviar el formulario. Inténtalo de nuevo." : "The form could not be sent. Please try again.";
-    }
+    return (knownLeadError(err, lang) ??
+        (lang === "es" ? "No se pudo enviar el formulario. Inténtalo de nuevo." : "The form could not be sent. Please try again."));
 }
 /** Picks the text for `lang`, falling back to the other language. */
 export function hubText(v, lang) {

@@ -104,7 +104,34 @@ export interface HubClient {
     getPost(slug: string, lang?: HubLang): Promise<HubPost | null>;
 }
 export declare function createHubClient(options: HubClientOptions): HubClient;
-/** A short message for the visitor after a failed send, in their language. */
+declare const LEAD_MESSAGES: {
+    readonly es: {
+        readonly missing_name: "Escribe tu nombre y tu apellido.";
+        readonly missing_contact: "Déjanos tu correo o teléfono para poder responderte.";
+        readonly invalid_phone: "Revisa el número de teléfono.";
+        readonly invalid_email: "Revisa el correo electrónico.";
+        readonly missing_captcha: "Confirma que no eres un robot.";
+        readonly invalid_captcha: "No pudimos verificar el captcha. Inténtalo de nuevo.";
+        readonly too_many_requests: "Recibimos varios mensajes seguidos. Espera unos minutos e inténtalo de nuevo.";
+        readonly network: "No hay conexión. Revisa tu internet e inténtalo de nuevo.";
+        readonly timeout: "El envío tardó demasiado. Inténtalo de nuevo en un momento.";
+    };
+    readonly en: {
+        readonly missing_name: "Please enter your first and last name.";
+        readonly missing_contact: "Leave us an email or a phone number so we can reply.";
+        readonly invalid_phone: "Please check the phone number.";
+        readonly invalid_email: "Please check the email address.";
+        readonly missing_captcha: "Please confirm you're not a robot.";
+        readonly invalid_captcha: "We couldn't verify the captcha. Please try again.";
+        readonly too_many_requests: "We got several messages in a row. Please wait a few minutes and try again.";
+        readonly network: "No connection. Check your internet and try again.";
+        readonly timeout: "Sending took too long. Please try again in a moment.";
+    };
+};
+export type LeadErrorCode = keyof (typeof LEAD_MESSAGES)["en"];
+/** The visitor's message for a known lead error (or form check with that code), or null for anything else. */
+export declare function knownLeadError(errOrCode: unknown, lang: HubLang): string | null;
+/** A short message for the visitor after a failed send, in their language, with a generic fallback. */
 export declare function leadErrorMessage(err: unknown, lang: HubLang): string;
 /** A text the Hub sends in both languages ({ es, en }) when /api/site is read without `lang`. */
 export type HubText = string | Partial<Record<HubLang, string>>;
@@ -112,3 +139,4 @@ export type HubText = string | Partial<Record<HubLang, string>>;
 export declare function hubText(v: HubText | null | undefined, lang: HubLang): string | undefined;
 /** The post's slug in each language, for the language switcher and hreflang links. */
 export declare function translationSlugs(post: HubPostSummary | null | undefined): Partial<Record<HubLang, string>>;
+export {};
