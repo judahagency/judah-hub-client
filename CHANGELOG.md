@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Site chat (Hub chatbot module): `client.sendChat` / `client.getChat`, browser helpers (`chatVisitorToken`,
+  `savedChatConversation`, `saveChatConversation`, `chatErrorMessage`, `telLink`, `whatsappLink`) and the React
+  `<HubChat>` widget: a self-styled floating button and chat panel (ES/EN, call and WhatsApp buttons, colors per site)
+  that shows only when the chatbot module is on.
+
 ## 1.0.0
 
 First version, unifying the Hub client code copied in the agency site, Timothy Plumbing, Corita Insurance,

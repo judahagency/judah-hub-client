@@ -2,6 +2,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useRef, useState } from "react";
 import { knownLeadError } from "./client.js";
 import { toE164 } from "./phone.js";
+export { HubChat } from "./chat-widget.js";
 import { contactClickEvent, loadTag, pickTag, track, trackPageView } from "./tags.js";
 const TURNSTILE_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 let turnstileScript = null;

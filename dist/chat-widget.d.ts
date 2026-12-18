@@ -1,0 +1,41 @@
+import { type HubClient, type HubLang } from "./client.js";
+/** Colors of the chat, to match the site. Any CSS color. */
+export interface HubChatColors {
+    /** Button, header and the visitor's bubbles. */
+    accent?: string;
+    /** Text on the accent color. */
+    onAccent?: string;
+    /** Panel background. */
+    background?: string;
+    /** Panel text. */
+    text?: string;
+    /** Assistant bubbles. */
+    bubble?: string;
+    /** Lines and the input border. */
+    border?: string;
+}
+export interface HubChatProps {
+    client: HubClient;
+    /** The site from client.getSite(lang), or undefined while it loads. Nothing shows unless "chatbot" is in modules. */
+    site: {
+        modules?: string[];
+        settings?: Record<string, unknown>;
+        data?: Record<string, unknown>;
+    } | null | undefined;
+    lang: HubLang;
+    colors?: HubChatColors;
+    /** Phone for the call button and error messages, when the Hub settings have none. */
+    phone?: string;
+    /** WhatsApp number, when the Hub settings have none. Without one, no WhatsApp button shows. */
+    whatsapp?: string;
+    /** Distance from the bottom-right corner, in px. Default 24. */
+    offset?: number;
+    /** z-index of the button and panel. Default 50. */
+    zIndex?: number;
+}
+/**
+ * The site chat (Hub chatbot module): a floating button that opens a chat with the site's AI assistant, which answers
+ * questions and books visits. Self-styled (no CSS framework needed); colors come from `colors`. Shows nothing unless
+ * the chatbot module is on for the site. Texts in the panel (Chatbot > Chat) override the built-in ones.
+ */
+export declare function HubChat({ client, site, lang, colors, phone, whatsapp, offset, zIndex }: HubChatProps): import("react").JSX.Element | null;

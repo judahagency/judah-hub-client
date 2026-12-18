@@ -107,6 +107,29 @@ export interface HubClient {
      * in either language. Null when the module is off or the item is not published.
      */
     getItem<T = Record<string, unknown>>(module: string, slug: string, lang?: HubLang): Promise<T | null>;
+    /** The messages of a chat conversation (GET /api/chat), to redraw it after a reload. Needs the chatbot module. */
+    getChat(visitorToken: string, conversationId: string): Promise<ChatMessage[]>;
+    /** Sends the visitor's message to the site chat (POST /api/chat) and returns the assistant's reply. */
+    sendChat(input: ChatInput): Promise<ChatReply>;
+}
+/** One line of a site chat, as the visitor saw it. */
+export interface ChatMessage {
+    role: "user" | "assistant";
+    content: string;
+}
+export interface ChatInput {
+    /** Anonymous random token kept in the visitor's browser (see chatVisitorToken). */
+    visitorToken: string;
+    /** The open conversation, or null/undefined to start one. */
+    conversationId?: string | null;
+    message: string;
+    lang: HubLang;
+}
+export interface ChatReply {
+    conversationId: string;
+    reply: string;
+    /** True when this turn booked a visit. */
+    booked: boolean;
 }
 export declare function createHubClient(options: HubClientOptions): HubClient;
 declare const LEAD_MESSAGES: {

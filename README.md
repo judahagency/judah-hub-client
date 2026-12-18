@@ -10,9 +10,9 @@ Sites install a tagged version straight from GitHub. `dist/` is committed, so th
 and it works the same with npm and bun.
 
 ```sh
-npm install github:judahagency/judah-hub-client#v1.0.0
+npm install github:judahagency/judah-hub-client#v1.1.0
 # or
-bun add github:judahagency/judah-hub-client#v1.0.0
+bun add github:judahagency/judah-hub-client#v1.1.0
 ```
 
 To upgrade a site, change the tag in its `package.json` and reinstall. Each site upgrades on its own.
@@ -53,6 +53,18 @@ const { pathname, search } = useLocation();
 // lang can also be a function, read when each page view is sent: lang={() => document.documentElement.lang}
 ```
 
+Site chat, once in the layout (shows only when the Hub's chatbot module is on for the site):
+
+```tsx
+import { HubChat } from "@judahagency/hub-client/react";
+
+const site = useQuery({ queryKey: ["hub-site", lang], queryFn: () => hub.getSite(lang) }).data;
+<HubChat client={hub} site={site} lang={lang} colors={{ accent: "#facc15", onAccent: "#111827" }} />
+```
+
+It brings its own styles (no Tailwind needed) and a WhatsApp button inside the panel, so a site that shows the chat
+should hide its own floating WhatsApp button.
+
 ### What is in it
 
 | Export | What it does |
@@ -62,8 +74,9 @@ const { pathname, search } = useLocation();
 | `leadErrorMessage(err, lang)`, `knownLeadError(err, lang)` | A short ES/EN message for the visitor (the second returns null for unknown errors, so a form can keep its own text) |
 | `toE164`, `PHONE_COUNTRIES` | Phone numbers for GoHighLevel and WhatsApp (US and Colombia, names in ES/EN) |
 | `pickTag`, `loadTag`, `track`, `trackPageView`, `contactClickEvent` | GTM / GA4 loading and events |
+| `client.sendChat`, `client.getChat`, `chatVisitorToken`, `chatErrorMessage`, `telLink`, `whatsappLink` | Site chat (Hub chatbot module) |
 | `hubText`, `translationSlugs` | Bilingual Hub texts and post slugs per language |
-| `react`: `Turnstile`, `HubTags`, `useHubTags`, `useLeadContact` | React pieces (React is an optional peer dependency). `useLeadContact(lang, turnstileSiteKey)` holds a contact form's name / email / phone / captcha state and checks |
+| `react`: `Turnstile`, `HubTags`, `useHubTags`, `useLeadContact`, `HubChat` | React pieces (React is an optional peer dependency). `useLeadContact(lang, turnstileSiteKey)` holds a contact form's name / email / phone / captcha state and checks |
 
 `submitLead` retries once on a dropped connection (never after a timeout, when the Hub may already have
 the lead) and sends a `generate_lead` event with only the form, service and language, never the

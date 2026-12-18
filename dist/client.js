@@ -22,9 +22,9 @@ export function createHubClient(options) {
     const url = (options.url?.trim() || DEFAULT_HUB_URL).replace(/\/+$/, "");
     const timeoutMs = options.timeoutMs ?? 15_000;
     const doFetch = options.fetch ?? ((...args) => fetch(...args));
-    async function request(path, init) {
+    async function request(path, init, ms = timeoutMs) {
         try {
-            return await doFetch(`${url}${path}`, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+            return await doFetch(`${url}${path}`, { ...init, signal: AbortSignal.timeout(Math.max(ms, timeoutMs)) });
         }
         catch (err) {
             const name = err?.name;
@@ -108,6 +108,28 @@ export function createHubClient(options) {
             if (!res.ok)
                 await fail(res);
             return (await res.json()).item ?? null;
+        },
+        async getChat(visitorToken, conversationId) {
+            const data = await getJson(`/api/chat?${query({ visitorToken, conversationId })}`);
+            return (data.messages ?? []).filter((m) => m.role === "user" || m.role === "assistant");
+        },
+        async sendChat({ visitorToken, conversationId, message, lang }) {
+            // No retry: the Hub may already have answered (and booked) when a connection drops.
+            const res = await request("/api/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    siteKey,
+                    visitorToken,
+                    ...(conversationId ? { conversationId } : {}),
+                    message: message.slice(0, 1000),
+                    lang,
+                    page: typeof window !== "undefined" ? window.location.pathname.slice(0, 300) : undefined,
+                }),
+            }, 60_000);
+            if (!res.ok)
+                await fail(res);
+            return (await res.json());
         },
     };
 }

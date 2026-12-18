@@ -112,6 +112,32 @@ export interface HubClient {
    * in either language. Null when the module is off or the item is not published.
    */
   getItem<T = Record<string, unknown>>(module: string, slug: string, lang?: HubLang): Promise<T | null>;
+  /** The messages of a chat conversation (GET /api/chat), to redraw it after a reload. Needs the chatbot module. */
+  getChat(visitorToken: string, conversationId: string): Promise<ChatMessage[]>;
+  /** Sends the visitor's message to the site chat (POST /api/chat) and returns the assistant's reply. */
+  sendChat(input: ChatInput): Promise<ChatReply>;
+}
+
+/** One line of a site chat, as the visitor saw it. */
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatInput {
+  /** Anonymous random token kept in the visitor's browser (see chatVisitorToken). */
+  visitorToken: string;
+  /** The open conversation, or null/undefined to start one. */
+  conversationId?: string | null;
+  message: string;
+  lang: HubLang;
+}
+
+export interface ChatReply {
+  conversationId: string;
+  reply: string;
+  /** True when this turn booked a visit. */
+  booked: boolean;
 }
 
 export function createHubClient(options: HubClientOptions): HubClient {
@@ -121,9 +147,9 @@ export function createHubClient(options: HubClientOptions): HubClient {
   const timeoutMs = options.timeoutMs ?? 15_000;
   const doFetch = options.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
 
-  async function request(path: string, init?: RequestInit): Promise<Response> {
+  async function request(path: string, init?: RequestInit, ms = timeoutMs): Promise<Response> {
     try {
-      return await doFetch(`${url}${path}`, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+      return await doFetch(`${url}${path}`, { ...init, signal: AbortSignal.timeout(Math.max(ms, timeoutMs)) });
     } catch (err) {
       const name = (err as { name?: string } | null)?.name;
       throw new HubError(name === "TimeoutError" || name === "AbortError" ? "timeout" : "network");
@@ -204,6 +230,29 @@ export function createHubClient(options: HubClientOptions): HubClient {
       if (res.status === 404) return null;
       if (!res.ok) await fail(res);
       return ((await res.json()) as { item?: T }).item ?? null;
+    },
+
+    async getChat(visitorToken, conversationId) {
+      const data = await getJson<{ messages?: ChatMessage[] }>(`/api/chat?${query({ visitorToken, conversationId })}`);
+      return (data.messages ?? []).filter((m) => m.role === "user" || m.role === "assistant");
+    },
+
+    async sendChat({ visitorToken, conversationId, message, lang }) {
+      // No retry: the Hub may already have answered (and booked) when a connection drops.
+      const res = await request("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          siteKey,
+          visitorToken,
+          ...(conversationId ? { conversationId } : {}),
+          message: message.slice(0, 1000),
+          lang,
+          page: typeof window !== "undefined" ? window.location.pathname.slice(0, 300) : undefined,
+        }),
+      }, 60_000);
+      if (!res.ok) await fail(res);
+      return (await res.json()) as ChatReply;
     },
   };
 }
