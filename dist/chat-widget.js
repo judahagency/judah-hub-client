@@ -8,14 +8,15 @@ function loadSite(client, lang) {
     let byLang = siteCache.get(client);
     if (!byLang)
         siteCache.set(client, (byLang = new Map()));
-    let p = byLang.get(lang);
-    if (!p) {
-        p = client.getSite(lang).catch(() => {
-            byLang.delete(lang); // try again on the next mount
-            return null; // no chat is better than a broken page
-        });
-        byLang.set(lang, p);
-    }
+    const cached = byLang.get(lang);
+    if (cached)
+        return cached;
+    const map = byLang;
+    const p = client.getSite(lang).catch(() => {
+        map.delete(lang); // try again on the next mount
+        return null; // no chat is better than a broken page
+    });
+    map.set(lang, p);
     return p;
 }
 /** The given site, or the one HubChat loads itself when none is given. */

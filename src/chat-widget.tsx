@@ -37,7 +37,12 @@ export interface HubChatProps {
   zIndex?: number;
 }
 
-type ChatSite = { modules?: string[]; settings?: Record<string, unknown>; data?: Record<string, unknown> };
+/** The parts of GET /api/site the chat reads. */
+export interface ChatSite {
+  modules?: string[];
+  settings?: { phone?: unknown; whatsapp?: unknown };
+  data?: { chatbot?: unknown };
+}
 
 // One request per client and language for the whole page, shared by every HubChat.
 const siteCache = new WeakMap<HubClient, Map<HubLang, Promise<ChatSite | null>>>();
@@ -45,14 +50,14 @@ const siteCache = new WeakMap<HubClient, Map<HubLang, Promise<ChatSite | null>>>
 function loadSite(client: HubClient, lang: HubLang): Promise<ChatSite | null> {
   let byLang = siteCache.get(client);
   if (!byLang) siteCache.set(client, (byLang = new Map()));
-  let p = byLang.get(lang);
-  if (!p) {
-    p = client.getSite(lang).catch(() => {
-      byLang!.delete(lang); // try again on the next mount
-      return null; // no chat is better than a broken page
-    });
-    byLang.set(lang, p);
-  }
+  const cached = byLang.get(lang);
+  if (cached) return cached;
+  const map = byLang;
+  const p: Promise<ChatSite | null> = client.getSite<ChatSite>(lang).catch(() => {
+    map.delete(lang); // try again on the next mount
+    return null; // no chat is better than a broken page
+  });
+  map.set(lang, p);
   return p;
 }
 

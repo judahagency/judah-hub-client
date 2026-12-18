@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { knownLeadError, type HubLang, type LeadInput } from "./client.js";
 import { toE164, type PhoneCountry } from "./phone.js";
-export { HubChat, type HubChatColors, type HubChatProps } from "./chat-widget.js";
+export { HubChat, type ChatSite, type HubChatColors, type HubChatProps } from "./chat-widget.js";
 import { contactClickEvent, loadTag, pickTag, track, trackPageView } from "./tags.js";
 
 declare global {

@@ -32,15 +32,20 @@ export interface HubChatProps {
     /** z-index of the button and panel. Default 50. */
     zIndex?: number;
 }
-type ChatSite = {
+/** The parts of GET /api/site the chat reads. */
+export interface ChatSite {
     modules?: string[];
-    settings?: Record<string, unknown>;
-    data?: Record<string, unknown>;
-};
+    settings?: {
+        phone?: unknown;
+        whatsapp?: unknown;
+    };
+    data?: {
+        chatbot?: unknown;
+    };
+}
 /**
  * The site chat (Hub chatbot module): a floating button that opens a chat with the site's AI assistant, which answers
  * questions and books visits. Self-styled (no CSS framework needed); colors come from `colors`. Shows nothing unless
  * the chatbot module is on for the site. Texts in the panel (Chatbot > Chat) override the built-in ones.
  */
 export declare function HubChat({ client, site: givenSite, lang, colors, phone, whatsapp, offset, zIndex }: HubChatProps): import("react").JSX.Element | null;
-export {};
