@@ -63,7 +63,9 @@ import { HubChat } from "@judahagency/hub-client/react";
 ```
 
 It brings its own styles (no Tailwind needed) and a WhatsApp button inside the panel, so a site that shows the chat
-should hide its own floating WhatsApp button.
+should hide its own floating WhatsApp button: `if (useHubChatOn(hub, lang)) return null;` (same request as HubChat).
+Colors can use the site's CSS variables, e.g. `accent: "hsl(var(--primary))"`. `mobileOffset` lifts the button above a
+sticky mobile bar.
 
 ### What is in it
 
@@ -76,7 +78,7 @@ should hide its own floating WhatsApp button.
 | `pickTag`, `loadTag`, `track`, `trackPageView`, `contactClickEvent` | GTM / GA4 loading and events |
 | `client.sendChat`, `client.getChat`, `chatVisitorToken`, `chatErrorMessage`, `telLink`, `whatsappLink` | Site chat (Hub chatbot module) |
 | `hubText`, `translationSlugs` | Bilingual Hub texts and post slugs per language |
-| `react`: `Turnstile`, `HubTags`, `useHubTags`, `useLeadContact`, `HubChat` | React pieces (React is an optional peer dependency). `useLeadContact(lang, turnstileSiteKey)` holds a contact form's name / email / phone / captcha state and checks |
+| `react`: `Turnstile`, `HubTags`, `useHubTags`, `useLeadContact`, `HubChat`, `useHubChatOn` | React pieces (React is an optional peer dependency). `useLeadContact(lang, turnstileSiteKey)` holds a contact form's name / email / phone / captcha state and checks |
 
 `submitLead` retries once on a dropped connection (never after a timeout, when the Hub may already have
 the lead) and sends a `generate_lead` event with only the form, service and language, never the

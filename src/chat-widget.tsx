@@ -33,6 +33,8 @@ export interface HubChatProps {
   whatsapp?: string;
   /** Distance from the bottom-right corner, in px. Default 24. */
   offset?: number;
+  /** Distance from the bottom on phones (under 768 px), e.g. above a sticky call bar. Default: offset. */
+  mobileOffset?: number;
   /** z-index of the button and panel. Default 50. */
   zIndex?: number;
 }
@@ -59,6 +61,14 @@ function loadSite(client: HubClient, lang: HubLang): Promise<ChatSite | null> {
   });
   map.set(lang, p);
   return p;
+}
+
+/**
+ * True when the site chat is on for the site (loads the site once, shared with HubChat). For a site's own floating
+ * WhatsApp button: hide it when this is true, since the chat panel has WhatsApp inside.
+ */
+export function useHubChatOn(client: HubClient, lang: HubLang): boolean {
+  return !!useChatSite(client, lang, undefined)?.modules?.includes("chatbot");
 }
 
 /** The given site, or the one HubChat loads itself when none is given. */
@@ -92,6 +102,7 @@ const CSS = `
 .jh-chat-launch:hover{transform:scale(1.04)}
 .jh-chat-launch:focus-visible,.jh-chat-panel button:focus-visible,.jh-chat-panel a:focus-visible,.jh-chat-panel textarea:focus-visible{outline:2px solid var(--jh-accent);outline-offset:2px}
 .jh-chat-panel{bottom:var(--jh-offset);width:384px;max-width:calc(100vw - 24px);max-height:min(36rem,calc(100dvh - 24px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--jh-border);border-radius:16px;background:var(--jh-bg);color:var(--jh-text);box-shadow:0 25px 50px rgba(0,0,0,.3);font-size:14px;line-height:1.45}
+@media (max-width:767px){.jh-chat-launch{bottom:var(--jh-offset-m)}}
 @media (max-width:480px){.jh-chat-panel{right:12px;left:12px;bottom:12px;width:auto;max-width:none}}
 .jh-chat-head{display:flex;align-items:center;gap:4px;padding:12px 12px 12px 16px;background:var(--jh-accent);color:var(--jh-on-accent)}
 .jh-chat-head p{flex:1;margin:0;font-weight:600}
@@ -194,7 +205,7 @@ const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : unde
  * questions and books visits. Self-styled (no CSS framework needed); colors come from `colors`. Shows nothing unless
  * the chatbot module is on for the site. Texts in the panel (Chatbot > Chat) override the built-in ones.
  */
-export function HubChat({ client, site: givenSite, lang, colors, phone, whatsapp, offset = 24, zIndex = 50 }: HubChatProps) {
+export function HubChat({ client, site: givenSite, lang, colors, phone, whatsapp, offset = 24, mobileOffset, zIndex = 50 }: HubChatProps) {
   const [open, setOpen] = useState(false);
   const site = useChatSite(client, lang, givenSite);
   useStyle();
@@ -212,6 +223,7 @@ export function HubChat({ client, site: givenSite, lang, colors, phone, whatsapp
     "--jh-bubble": c.bubble,
     "--jh-border": c.border,
     "--jh-offset": `${offset}px`,
+    "--jh-offset-m": `${mobileOffset ?? offset}px`,
     "--jh-z": zIndex,
   } as CSSProperties;
 

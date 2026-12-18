@@ -29,6 +29,8 @@ export interface HubChatProps {
     whatsapp?: string;
     /** Distance from the bottom-right corner, in px. Default 24. */
     offset?: number;
+    /** Distance from the bottom on phones (under 768 px), e.g. above a sticky call bar. Default: offset. */
+    mobileOffset?: number;
     /** z-index of the button and panel. Default 50. */
     zIndex?: number;
 }
@@ -44,8 +46,13 @@ export interface ChatSite {
     };
 }
 /**
+ * True when the site chat is on for the site (loads the site once, shared with HubChat). For a site's own floating
+ * WhatsApp button: hide it when this is true, since the chat panel has WhatsApp inside.
+ */
+export declare function useHubChatOn(client: HubClient, lang: HubLang): boolean;
+/**
  * The site chat (Hub chatbot module): a floating button that opens a chat with the site's AI assistant, which answers
  * questions and books visits. Self-styled (no CSS framework needed); colors come from `colors`. Shows nothing unless
  * the chatbot module is on for the site. Texts in the panel (Chatbot > Chat) override the built-in ones.
  */
-export declare function HubChat({ client, site: givenSite, lang, colors, phone, whatsapp, offset, zIndex }: HubChatProps): import("react").JSX.Element | null;
+export declare function HubChat({ client, site: givenSite, lang, colors, phone, whatsapp, offset, mobileOffset, zIndex }: HubChatProps): import("react").JSX.Element | null;

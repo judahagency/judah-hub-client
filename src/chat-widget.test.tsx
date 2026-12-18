@@ -2,7 +2,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHubClient } from "./client.js";
-import { HubChat } from "./react.js";
+import { HubChat, useHubChatOn } from "./react.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -60,6 +60,15 @@ describe("HubChat", () => {
     await act(async () => undefined);
     expect(el.querySelector("button")!.textContent).toBe("Ask Timothy");
     expect(String((fetch.mock.calls[0] as unknown as [string])[0])).toContain("/api/site?siteKey=k1&lang=en");
+  });
+
+  it("tells a site's WhatsApp button whether the chat is on", async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify(site)));
+    const hub = createHubClient({ siteKey: "k2", url: "https://hub.test", fetch });
+    const Probe = () => <span>{useHubChatOn(hub, "es") ? "on" : "off"}</span>;
+    await act(async () => root.render(<Probe />));
+    await act(async () => undefined);
+    expect(el.textContent).toBe("on");
   });
 
   it("shows the phone when the Hub can't answer", async () => {
