@@ -2,6 +2,37 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useRef, useState } from "react";
 import { hubText } from "./client.js";
 import { chatErrorMessage, chatVisitorToken, saveChatConversation, savedChatConversation, telLink, whatsappLink } from "./chat.js";
+// One request per client and language for the whole page, shared by every HubChat.
+const siteCache = new WeakMap();
+function loadSite(client, lang) {
+    let byLang = siteCache.get(client);
+    if (!byLang)
+        siteCache.set(client, (byLang = new Map()));
+    let p = byLang.get(lang);
+    if (!p) {
+        p = client.getSite(lang).catch(() => {
+            byLang.delete(lang); // try again on the next mount
+            return null; // no chat is better than a broken page
+        });
+        byLang.set(lang, p);
+    }
+    return p;
+}
+/** The given site, or the one HubChat loads itself when none is given. */
+function useChatSite(client, lang, given) {
+    const [loaded, setLoaded] = useState();
+    const needed = given === undefined;
+    useEffect(() => {
+        if (!needed)
+            return;
+        let live = true;
+        loadSite(client, lang).then((s) => live && setLoaded(s));
+        return () => {
+            live = false;
+        };
+    }, [client, lang, needed]);
+    return needed ? loaded : given;
+}
 const DEFAULT_COLORS = {
     accent: "#111827",
     onAccent: "#ffffff",
@@ -87,8 +118,9 @@ const str = (v) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
  * questions and books visits. Self-styled (no CSS framework needed); colors come from `colors`. Shows nothing unless
  * the chatbot module is on for the site. Texts in the panel (Chatbot > Chat) override the built-in ones.
  */
-export function HubChat({ client, site, lang, colors, phone, whatsapp, offset = 24, zIndex = 50 }) {
+export function HubChat({ client, site: givenSite, lang, colors, phone, whatsapp, offset = 24, zIndex = 50 }) {
     const [open, setOpen] = useState(false);
+    const site = useChatSite(client, lang, givenSite);
     useStyle();
     if (!site?.modules?.includes("chatbot"))
         return null;

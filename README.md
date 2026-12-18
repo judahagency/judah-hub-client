@@ -58,8 +58,8 @@ Site chat, once in the layout (shows only when the Hub's chatbot module is on fo
 ```tsx
 import { HubChat } from "@judahagency/hub-client/react";
 
-const site = useQuery({ queryKey: ["hub-site", lang], queryFn: () => hub.getSite(lang) }).data;
-<HubChat client={hub} site={site} lang={lang} colors={{ accent: "#facc15", onAccent: "#111827" }} />
+<HubChat client={hub} lang={lang} colors={{ accent: "#facc15", onAccent: "#111827" }} />
+// A page that already has client.getSite(lang) can pass it: site={site}
 ```
 
 It brings its own styles (no Tailwind needed) and a WhatsApp button inside the panel, so a site that shows the chat

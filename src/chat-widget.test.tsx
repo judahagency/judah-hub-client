@@ -53,6 +53,15 @@ describe("HubChat", () => {
     expect(localStorage.getItem("judah-chat-conversation")).toBe("c1");
   });
 
+  it("loads the site itself when none is given", async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify(site)));
+    const hub = createHubClient({ siteKey: "k1", url: "https://hub.test", fetch });
+    await act(async () => root.render(<HubChat client={hub} lang="en" />));
+    await act(async () => undefined);
+    expect(el.querySelector("button")!.textContent).toBe("Ask Timothy");
+    expect(String((fetch.mock.calls[0] as unknown as [string])[0])).toContain("/api/site?siteKey=k1&lang=en");
+  });
+
   it("shows the phone when the Hub can't answer", async () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify({ error: "chat_busy" }), { status: 429 }));
     const hub = createHubClient({ siteKey: "k1", url: "https://hub.test", fetch });

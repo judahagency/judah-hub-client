@@ -20,8 +20,11 @@ export interface HubChatColors {
 
 export interface HubChatProps {
   client: HubClient;
-  /** The site from client.getSite(lang), or undefined while it loads. Nothing shows unless "chatbot" is in modules. */
-  site: { modules?: string[]; settings?: Record<string, unknown>; data?: Record<string, unknown> } | null | undefined;
+  /**
+   * The site from client.getSite(lang), when the page already has it. Left out (or undefined), HubChat loads it
+   * itself. Nothing shows unless "chatbot" is in its modules.
+   */
+  site?: ChatSite | null;
   lang: HubLang;
   colors?: HubChatColors;
   /** Phone for the call button and error messages, when the Hub settings have none. */
@@ -32,6 +35,40 @@ export interface HubChatProps {
   offset?: number;
   /** z-index of the button and panel. Default 50. */
   zIndex?: number;
+}
+
+type ChatSite = { modules?: string[]; settings?: Record<string, unknown>; data?: Record<string, unknown> };
+
+// One request per client and language for the whole page, shared by every HubChat.
+const siteCache = new WeakMap<HubClient, Map<HubLang, Promise<ChatSite | null>>>();
+
+function loadSite(client: HubClient, lang: HubLang): Promise<ChatSite | null> {
+  let byLang = siteCache.get(client);
+  if (!byLang) siteCache.set(client, (byLang = new Map()));
+  let p = byLang.get(lang);
+  if (!p) {
+    p = client.getSite(lang).catch(() => {
+      byLang!.delete(lang); // try again on the next mount
+      return null; // no chat is better than a broken page
+    });
+    byLang.set(lang, p);
+  }
+  return p;
+}
+
+/** The given site, or the one HubChat loads itself when none is given. */
+function useChatSite(client: HubClient, lang: HubLang, given: ChatSite | null | undefined): ChatSite | null | undefined {
+  const [loaded, setLoaded] = useState<ChatSite | null>();
+  const needed = given === undefined;
+  useEffect(() => {
+    if (!needed) return;
+    let live = true;
+    loadSite(client, lang).then((s) => live && setLoaded(s));
+    return () => {
+      live = false;
+    };
+  }, [client, lang, needed]);
+  return needed ? loaded : given;
 }
 
 const DEFAULT_COLORS: Required<HubChatColors> = {
@@ -152,8 +189,9 @@ const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : unde
  * questions and books visits. Self-styled (no CSS framework needed); colors come from `colors`. Shows nothing unless
  * the chatbot module is on for the site. Texts in the panel (Chatbot > Chat) override the built-in ones.
  */
-export function HubChat({ client, site, lang, colors, phone, whatsapp, offset = 24, zIndex = 50 }: HubChatProps) {
+export function HubChat({ client, site: givenSite, lang, colors, phone, whatsapp, offset = 24, zIndex = 50 }: HubChatProps) {
   const [open, setOpen] = useState(false);
+  const site = useChatSite(client, lang, givenSite);
   useStyle();
   if (!site?.modules?.includes("chatbot")) return null;
 

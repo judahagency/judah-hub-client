@@ -16,12 +16,11 @@ export interface HubChatColors {
 }
 export interface HubChatProps {
     client: HubClient;
-    /** The site from client.getSite(lang), or undefined while it loads. Nothing shows unless "chatbot" is in modules. */
-    site: {
-        modules?: string[];
-        settings?: Record<string, unknown>;
-        data?: Record<string, unknown>;
-    } | null | undefined;
+    /**
+     * The site from client.getSite(lang), when the page already has it. Left out (or undefined), HubChat loads it
+     * itself. Nothing shows unless "chatbot" is in its modules.
+     */
+    site?: ChatSite | null;
     lang: HubLang;
     colors?: HubChatColors;
     /** Phone for the call button and error messages, when the Hub settings have none. */
@@ -33,9 +32,15 @@ export interface HubChatProps {
     /** z-index of the button and panel. Default 50. */
     zIndex?: number;
 }
+type ChatSite = {
+    modules?: string[];
+    settings?: Record<string, unknown>;
+    data?: Record<string, unknown>;
+};
 /**
  * The site chat (Hub chatbot module): a floating button that opens a chat with the site's AI assistant, which answers
  * questions and books visits. Self-styled (no CSS framework needed); colors come from `colors`. Shows nothing unless
  * the chatbot module is on for the site. Texts in the panel (Chatbot > Chat) override the built-in ones.
  */
-export declare function HubChat({ client, site, lang, colors, phone, whatsapp, offset, zIndex }: HubChatProps): import("react").JSX.Element | null;
+export declare function HubChat({ client, site: givenSite, lang, colors, phone, whatsapp, offset, zIndex }: HubChatProps): import("react").JSX.Element | null;
+export {};
