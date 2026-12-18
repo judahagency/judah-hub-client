@@ -1,5 +1,6 @@
 import { type HubLang, type LeadInput } from "./client.js";
 import { type PhoneCountry } from "./phone.js";
+export { HubChat, useHubChatOn, type ChatSite, type HubChatColors, type HubChatProps } from "./chat-widget.js";
 declare global {
     interface Window {
         turnstile?: {
