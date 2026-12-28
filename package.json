@@ -27,7 +27,7 @@
     "check-dist": "npm run build && test -z \"$(git status --porcelain -- dist)\""
   },
   "dependencies": {
-    "libphonenumber-js": "^1.13.18"
+    "libphonenumber-js": "^1.13.19"
   },
   "peerDependencies": {
     "react": ">=18"
@@ -42,15 +42,15 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^5.2.0",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "~5.9",
-    "typescript-eslint": "^8.74.0",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^4.1.12"
   }
 }
