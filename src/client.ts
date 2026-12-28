@@ -1,3 +1,4 @@
+import { captureAd, currentAd } from "./attribution.js";
 import { track } from "./tags.js";
 
 /** The Hub's production API. Sites can point elsewhere with `url` (e.g. a preview of the Hub). */
@@ -146,6 +147,7 @@ export function createHubClient(options: HubClientOptions): HubClient {
   const url = (options.url?.trim() || DEFAULT_HUB_URL).replace(/\/+$/, "");
   const timeoutMs = options.timeoutMs ?? 15_000;
   const doFetch = options.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+  captureAd(); // now, before the visitor moves to another page and the address loses the ad
 
   async function request(path: string, init?: RequestInit, ms = timeoutMs): Promise<Response> {
     try {
@@ -185,6 +187,7 @@ export function createHubClient(options: HubClientOptions): HubClient {
         turnstileToken: turnstileToken || undefined,
         siteKey,
         page: typeof window !== "undefined" ? window.location.pathname : undefined,
+        attribution: currentAd(),
       });
       const send = () => request("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body });
       let res: Response;
@@ -249,6 +252,7 @@ export function createHubClient(options: HubClientOptions): HubClient {
           message: message.slice(0, 1000),
           lang,
           page: typeof window !== "undefined" ? window.location.pathname.slice(0, 300) : undefined,
+          attribution: currentAd(),
         }),
       }, 60_000);
       if (!res.ok) await fail(res);
