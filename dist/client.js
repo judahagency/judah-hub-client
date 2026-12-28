@@ -1,3 +1,4 @@
+import { captureAd, currentAd } from "./attribution.js";
 import { track } from "./tags.js";
 /** The Hub's production API. Sites can point elsewhere with `url` (e.g. a preview of the Hub). */
 export const DEFAULT_HUB_URL = "https://judah-hub.vercel.app";
@@ -22,6 +23,7 @@ export function createHubClient(options) {
     const url = (options.url?.trim() || DEFAULT_HUB_URL).replace(/\/+$/, "");
     const timeoutMs = options.timeoutMs ?? 15_000;
     const doFetch = options.fetch ?? ((...args) => fetch(...args));
+    captureAd(); // now, before the visitor moves to another page and the address loses the ad
     async function request(path, init, ms = timeoutMs) {
         try {
             return await doFetch(`${url}${path}`, { ...init, signal: AbortSignal.timeout(Math.max(ms, timeoutMs)) });
@@ -59,6 +61,7 @@ export function createHubClient(options) {
                 turnstileToken: turnstileToken || undefined,
                 siteKey,
                 page: typeof window !== "undefined" ? window.location.pathname : undefined,
+                attribution: currentAd(),
             });
             const send = () => request("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body });
             let res;
@@ -125,6 +128,7 @@ export function createHubClient(options) {
                     message: message.slice(0, 1000),
                     lang,
                     page: typeof window !== "undefined" ? window.location.pathname.slice(0, 300) : undefined,
+                    attribution: currentAd(),
                 }),
             }, 60_000);
             if (!res.ok)

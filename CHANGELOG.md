@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Leads and chat messages say which ad brought the visitor. The client reads the landing address when it is created
+  (`gclid`, `gbraid`, `wbraid`, or a paid `utm_medium`), keeps the last ad for 30 days in the browser, and sends it as
+  `attribution`. Sites only need to update the package and create the client when the page loads, as they already do.
+
 ## 1.1.0
 
 - Site chat (Hub chatbot module): `client.sendChat` / `client.getChat`, browser helpers (`chatVisitorToken`,

@@ -80,6 +80,9 @@ sticky mobile bar.
 | `hubText`, `translationSlugs` | Bilingual Hub texts and post slugs per language |
 | `react`: `Turnstile`, `HubTags`, `useHubTags`, `useLeadContact`, `HubChat`, `useHubChatOn` | React pieces (React is an optional peer dependency). `useLeadContact(lang, turnstileSiteKey)` holds a contact form's name / email / phone / captcha state and checks |
 
+Ads: the client keeps the ad in the landing address (Google click id, or a paid `utm_medium`) for 30 days in localStorage and sends it
+with every lead and chat, so the Hub can say what each campaign brought. Create the client when the page loads, before any navigation.
+
 `submitLead` retries once on a dropped connection (never after a timeout, when the Hub may already have
 the lead) and sends a `generate_lead` event with only the form, service and language, never the
 visitor's details.
